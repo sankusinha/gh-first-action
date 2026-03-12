@@ -1,0 +1,83 @@
+name: DeleteServices
+run-name: Delete stacks
+on:
+  workflow_dispatch:
+    # branches:
+    #   - stg-delete-services
+    inputs:
+        ENVIRONMENT:
+          description: 'Environment to deploy'  
+          required: true
+          type: choice
+          options:
+           - dev
+           - qa
+           - stg
+           - prod
+
+jobs:
+  deploy:
+    name: Provision
+    environment: master
+    runs-on: ubuntu-latest
+    # defaults:
+    #   # run:
+    #   #   working-directory: ./scripts/
+    env:
+      region: 'us-east-1'
+      aws_cluster: 'AppExplorer'
+      aws_account: '672645751293'
+
+    # These permissions are needed to interact with GitHub's OIDC Token endpoint.
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+    
+    - name: DEV Deploy
+      if: ${{inputs.ENVIRONMENT == 'dev'}}
+      run: |
+        echo ENVIRONMENT=dev >> $GITHUB_ENV 
+        echo aws_account=362262730741 >> $GITHUB_ENV 
+        
+    - name: QA Deploy
+      if: ${{inputs.ENVIRONMENT == 'qa'}}
+      run: |
+        echo ENVIRONMENT=qa >> $GITHUB_ENV 
+        echo aws_account=362262730741 >> $GITHUB_ENV 
+
+    - name: STG Deploy
+      if: ${{inputs.ENVIRONMENT == 'stg'}}
+      run: |
+        echo ENVIRONMENT=stg >> $GITHUB_ENV 
+        echo aws_account=672645751293 >> $GITHUB_ENV 
+        
+    - name: PROD Deploy
+      if: ${{inputs.ENVIRONMENT == 'prod'}}
+      run: |
+        echo ENVIRONMENT=prod >> $GITHUB_ENV 
+        echo aws_account= >> $GITHUB_ENV 
+        
+    - name: Checkout
+      uses: actions/checkout@v3
+      with:
+        # Disabling shallow clone is recommended for improving relevancy of reporting
+        fetch-depth: 0
+                  
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v1
+      with:
+        role-to-assume: arn:aws:iam::${{ env.aws_account }}:role/CICD-GitHubActions-Role
+        aws-region: ${{ env.region }}
+        role-session-name: ${{ github.actor }}-github-actions-role
+
+    - name: Check My STS Credential
+      run: |
+        aws sts get-caller-identity
+
+    - name: delete service
+      run: |
+        echo "running script to delete"
+        aws cloudformation delete-stack \
+            --stack-name DeployIngestionAppExplorer-appexplorer-stg --role-arn 'arn:aws:iam::${{ env.aws_account }}:role/CICD-Cloudformation-Role' --region ${{ env.region }}
