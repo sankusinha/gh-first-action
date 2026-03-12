@@ -1,19 +1,9 @@
 name: DeleteServices
 run-name: Delete stacks
 on:
-  workflow_dispatch:
-    # branches:
-    #   - stg-delete-services
-    inputs:
-        ENVIRONMENT:
-          description: 'Environment to deploy'  
-          required: true
-          type: choice
-          options:
-           - dev
-           - qa
-           - stg
-           - prod
+  pull_request:
+    types:
+      - opened
 
 jobs:
   deploy:
@@ -35,17 +25,17 @@ jobs:
 
     steps:
     
-    - name: DEV Deploy
-      if: ${{inputs.ENVIRONMENT == 'dev'}}
-      run: |
-        echo ENVIRONMENT=dev >> $GITHUB_ENV 
-        echo aws_account=362262730741 >> $GITHUB_ENV 
+    # - name: DEV Deploy
+    #   if: ${{inputs.ENVIRONMENT == 'dev'}}
+    #   run: |
+    #     echo ENVIRONMENT=dev >> $GITHUB_ENV 
+    #     echo aws_account=362262730741 >> $GITHUB_ENV 
         
-    - name: QA Deploy
-      if: ${{inputs.ENVIRONMENT == 'qa'}}
-      run: |
-        echo ENVIRONMENT=qa >> $GITHUB_ENV 
-        echo aws_account=362262730741 >> $GITHUB_ENV 
+    # - name: QA Deploy
+    #   if: ${{inputs.ENVIRONMENT == 'qa'}}
+    #   run: |
+    #     echo ENVIRONMENT=qa >> $GITHUB_ENV 
+    #     echo aws_account=362262730741 >> $GITHUB_ENV 
 
     - name: STG Deploy
       if: ${{inputs.ENVIRONMENT == 'stg'}}
@@ -53,11 +43,11 @@ jobs:
         echo ENVIRONMENT=stg >> $GITHUB_ENV 
         echo aws_account=672645751293 >> $GITHUB_ENV 
         
-    - name: PROD Deploy
-      if: ${{inputs.ENVIRONMENT == 'prod'}}
-      run: |
-        echo ENVIRONMENT=prod >> $GITHUB_ENV 
-        echo aws_account= >> $GITHUB_ENV 
+    # - name: PROD Deploy
+    #   if: ${{inputs.ENVIRONMENT == 'prod'}}
+    #   run: |
+    #     echo ENVIRONMENT=prod >> $GITHUB_ENV 
+    #     echo aws_account= >> $GITHUB_ENV 
         
     - name: Checkout
       uses: actions/checkout@v3
